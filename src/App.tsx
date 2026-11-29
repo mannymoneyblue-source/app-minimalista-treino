@@ -1,10 +1,15 @@
-import { useMemo, useState } from 'react'
-import { Activity, BarChart3, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Dumbbell, Flame, LayoutDashboard, Menu, Moon, Plus, Settings, Sun, Target, TimerReset, TrendingUp, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Activity, BarChart3, CalendarDays, ChevronRight, Clock3, Dumbbell, Flame, LayoutDashboard, Menu, Moon, Plus, Settings, Sun, Target, TimerReset, TrendingUp, X } from 'lucide-react'
 
 type Exercise = { id: number; name: string; category: string; unit: string }
 type Entry = { id: number; name: string; sets: number; reps: number[]; date: string }
 
 const initialExercises: Exercise[] = []
+
+function readSaved<T,>(key: string, fallback: T): T {
+  try { const value = localStorage.getItem(key); return value ? JSON.parse(value) as T : fallback }
+  catch { return fallback }
+}
 const navItems = [
   { id: 'home', label: 'Painel', icon: LayoutDashboard },
   { id: 'workout', label: 'Treino', icon: Activity },
@@ -19,8 +24,8 @@ export default function App() {
   const [page, setPage] = useState('home')
   const [dark, setDark] = useState(true)
   const [collapsed, setCollapsed] = useState(false)
-  const [exercises, setExercises] = useState<Exercise[]>(initialExercises)
-  const [entries, setEntries] = useState<Entry[]>([])
+  const [exercises, setExercises] = useState<Exercise[]>(() => readSaved('training-exercises', initialExercises))
+  const [entries, setEntries] = useState<Entry[]>(() => readSaved('training-entries', []))
   const [showExerciseForm, setShowExerciseForm] = useState(false)
   const [name, setName] = useState('')
   const [category, setCategory] = useState('Força')
@@ -31,6 +36,17 @@ export default function App() {
   const [rest, setRest] = useState(60)
   const [seconds, setSeconds] = useState(60)
   const [timerRunning, setTimerRunning] = useState(false)
+
+  useEffect(() => { localStorage.setItem('training-exercises', JSON.stringify(exercises)) }, [exercises])
+  useEffect(() => { localStorage.setItem('training-entries', JSON.stringify(entries)) }, [entries])
+  useEffect(() => {
+    if (!timerRunning) return
+    const interval = window.setInterval(() => setSeconds(value => {
+      if (value <= 1) { window.clearInterval(interval); setTimerRunning(false); return 0 }
+      return value - 1
+    }), 1000)
+    return () => window.clearInterval(interval)
+  }, [timerRunning])
 
   const today = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })
   const totalReps = useMemo(() => entries.reduce((sum, entry) => sum + entry.reps.reduce((a, b) => a + b, 0), 0), [entries])
@@ -46,7 +62,7 @@ export default function App() {
     const exercise = exercises.find(item => item.id === selected)
     if (!exercise) return
     const values = reps.split(',').map(v => Number(v.trim())).filter(v => Number.isFinite(v) && v >= 0)
-    if (!values.length) return
+    if (values.length !== sets) { window.alert(`Indica exatamente ${sets} valores de repetições, um para cada série.`); return }
     setEntries(old => [{ id: Date.now(), name: exercise.name, sets: values.length, reps: values, date: new Date().toLocaleDateString('pt-PT') }, ...old])
     setPage('history'); setSelected(null)
   }
@@ -58,7 +74,7 @@ export default function App() {
       <div className="brand"><div className="brand-mark"><Activity size={21}/></div>{!collapsed && <div><strong>Treino</strong><span>DIÁRIO PESSOAL</span></div>}<button className="icon-button collapse" onClick={() => setCollapsed(!collapsed)} aria-label="Recolher menu"><Menu size={19}/></button></div>
       <div className="nav-caption">MENU PRINCIPAL</div>
       <nav>{navItems.map(item => <button key={item.id} className={`nav-item ${page === item.id ? 'active' : ''}`} onClick={() => setPage(item.id)} title={item.label}><item.icon size={19}/>{!collapsed && <span>{item.label}</span>}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="offline"><span className="online-dot"/>{!collapsed && <span>Modo local</span>}</div><button className="nav-item" onClick={() => setDark(!dark)}>{dark ? <Sun size={19}/> : <Moon size={19}/ >}{!collapsed && <span>{dark ? 'Tema claro' : 'Tema escuro'}</span>}</button><button className="nav-item" onClick={() => setPage('settings')}><Settings size={19}/>{!collapsed && <span>Definições</span>}</button></div>
+      <div className="sidebar-bottom"><div className="offline"><span className="online-dot"/>{!collapsed && <span>Modo local</span>}</div><button className="nav-item" onClick={() => setDark(!dark)}>{dark ? <Sun size={19}/> : <Moon size={19}/>}{!collapsed && <span>{dark ? 'Tema claro' : 'Tema escuro'}</span>}</button><button className="nav-item" onClick={() => setPage('settings')}><Settings size={19}/>{!collapsed && <span>Definições</span>}</button></div>
     </aside>
 
     <main className="main">
