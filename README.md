@@ -1,46 +1,38 @@
 # APP minimalista de treino
 
-Aplicação desktop pessoal para planear, registar e acompanhar treinos, com prioridade ao funcionamento offline.
+Aplicação pessoal para planear, registar e acompanhar treinos, com prioridade ao funcionamento offline.
 
-## Estado atual
+## Tecnologias
 
-Primeira fundação criada: interface React, navegação, criação de exercícios, registo básico de sessões, temporizador de descanso e persistência local no navegador/WebView. As áreas de rotinas, estatísticas e metas ainda estão por implementar.
+- React
+- TypeScript
+- Vite
+- lucide-react
 
-## Stack
-
-- Tauri 2 para a aplicação desktop
-- React + TypeScript + Vite para a interface
-- Persistência local provisória com localStorage
-- SQLite será integrado numa fase posterior
-
-## Desenvolvimento da interface
+## Executar localmente
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Executar como aplicação desktop
+## Estado atual
 
-Instala primeiro as dependências do sistema indicadas na documentação oficial do Tauri para Linux ou Windows. Depois:
+- Interface inicial com tema claro/escuro e navegação lateral
+- Biblioteca de exercícios personalizados
+- Registo de treino série por série
+- Temporizador de descanso com pausa, retoma, avanço de 10 segundos e opção para saltar o descanso
+- Histórico básico de sessões
+- Persistência provisória no navegador com localStorage
 
-```bash
-npm install
-npm run desktop:dev
-```
+## Ainda por implementar
 
-Para gerar instaladores:
+- Base de dados local robusta
+- Rotinas semanais, personalizadas e treinos livres
+- Estatísticas completas e metas
+- Exportação JSON e CSV
+- Cópias de segurança automáticas
+- Sincronização com Google Drive
+- Testes e validação de todas as funcionalidades
 
-```bash
-npm run desktop:build
-```
-
-## Próximas fases
-
-1. Integrar SQLite para armazenamento local robusto.
-2. Implementar rotinas semanais, personalizadas e treinos livres.
-3. Completar histórico, estatísticas e metas.
-4. Implementar cópias de segurança e sincronização Google Drive.
-5. Testar e gerar pacotes para Linux e Windows.
-
-A sincronização Google Drive ainda não está implementada. O projeto é independente do Citanda.
+O projeto está preparado como aplicação web React/Vite para continuar o desenvolvimento no Lovable. A persistência atual usa localStorage e não deve ser considerada uma solução definitiva de armazenamento ou sincronização.
